@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python to x86 Compiler Visualizer</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <header class="hero">
+      <h1>Python to x86 Mini Compiler Visualizer</h1>
+      <p>Visualize each compiler phase: Tokens → Parsing → TAC → Optimization → Assembly</p>
+    </header>
+
+    <section class="editor-section">
+      <div class="section-title">Source Code Input</div>
+      <textarea id="codeInput" placeholder="Enter Python code here..."></textarea>
+
+      <div class="button-group">
+        <button class="btn primary" onclick="compileCode()">⚙ Compile</button>
+        <button class="btn secondary" onclick="clearAll()">🧹 Clear</button>
+        <button class="btn success" onclick="loadSample()">📄 Load Sample</button>
+      </div>
+    </section>
+
+    <section class="grid-layout">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Phase 1: Tokens</h2>
+          <span class="badge">Lexer</span>
+        </div>
+        <pre id="tokensOutput">No output yet...</pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Phase 2: Parsed Statements</h2>
+          <span class="badge">Parser</span>
+        </div>
+        <pre id="parseOutput">No output yet...</pre>
+      </div>
+
+      <div class="panel full-width">
+        <div class="panel-header">
+          <h2>Phase 3: Generated TAC</h2>
+          <span class="badge">IR</span>
+        </div>
+        <pre id="tacOutput">No output yet...</pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Phase 4: Optimized TAC</h2>
+          <span class="badge">Optimizer</span>
+        </div>
+        <pre id="optimizedTacOutput">No output yet...</pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Optimization Log</h2>
+          <span class="badge">Logs</span>
+        </div>
+        <pre id="optLogOutput">No output yet...</pre>
+      </div>
+
+      <div class="panel full-width">
+        <div class="panel-header">
+          <h2>Phase 5: x86-like Assembly</h2>
+          <span class="badge">Codegen</span>
+        </div>
+        <pre id="assemblyOutput">No output yet...</pre>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Compiler Design Group Project • Python → TAC → Optimized TAC → x86-like Assembly</p>
+    </footer>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
