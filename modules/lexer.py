@@ -1,37 +1,79 @@
-import re
+from modules.utils import (
+    is_arithmetic_operator,
+    is_relational_operator,
+    is_integer,
+    is_identifier
+)
 
-KEYWORDS = {"if", "else", "while", "for", "print", "return"}
-ARITHMETIC_OPS = {"+", "-", "*", "/", "%"}
-RELATIONAL_OPS = {"==", "!=", "<", ">", "<=", ">="}
-ASSIGNMENT_OPS = {"="}
-SEPARATORS = {";", ",", "(", ")", "{", "}", ":"}
-
-def classify_token(token):
-    if token in KEYWORDS:
+def get_token_type(token):
+    if token in {"if", "else"}:
         return "Keyword"
-    elif token in ARITHMETIC_OPS:
-        return "Arithmetic Operator"
-    elif token in RELATIONAL_OPS:
-        return "Relational Operator"
-    elif token in ASSIGNMENT_OPS:
+    elif token == "=":
         return "Assignment Operator"
-    elif token in SEPARATORS:
+    elif is_arithmetic_operator(token):
+        return "Arithmetic Operator"
+    elif is_relational_operator(token):
+        return "Relational Operator"
+    elif token in {":", "(", ")", ","}:
         return "Separator"
-    elif re.fullmatch(r'\d+', token):
+    elif is_integer(token):
         return "Integer Constant"
-    elif re.fullmatch(r'\d+\.\d+', token):
-        return "Float Constant"
-    elif re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_]*', token):
+    elif is_identifier(token):
         return "Identifier / Variable"
     else:
         return "Unknown Token"
 
-def tokenize(code):
-    token_pattern = r'==|!=|<=|>=|\d+\.\d+|\d+|[a-zA-Z_][a-zA-Z0-9_]*|[+\-*/%=<>(){};,:]'
-    raw_tokens = re.findall(token_pattern, code)
+def tokenize_line(line):
+    tokens = []
+    current = ""
+    i = 0
 
-    result = []
-    for tok in raw_tokens:
-        result.append(f"{tok} -> {classify_token(tok)}")
+    while i < len(line):
+        ch = line[i]
 
-    return result
+        if ch.isalnum() or ch == "_":
+            current += ch
+            i += 1
+            continue
+
+        if current:
+            tokens.append(current)
+            current = ""
+
+        if ch.isspace():
+            i += 1
+            continue
+
+        if ch in {">", "<", "=", "!"} and i + 1 < len(line) and line[i + 1] == "=":
+            tokens.append(ch + "=")
+            i += 2
+            continue
+
+        tokens.append(ch)
+        i += 1
+
+    if current:
+        tokens.append(current)
+
+    return tokens
+
+def tokenize_code(lines):
+    all_tokens = []
+
+    for line_index, line in enumerate(lines, start=1):
+        line_tokens = tokenize_line(line)
+
+        for token_value in line_tokens:
+            all_tokens.append({
+                "value": token_value,
+                "type": get_token_type(token_value),
+                "line": line_index
+            })
+
+    return all_tokens
+
+def format_tokens_for_display(tokens):
+    output = []
+    for t in tokens:
+        output.append(f"Line {t['line']}: {t['value']} -> {t['type']}")
+    return output

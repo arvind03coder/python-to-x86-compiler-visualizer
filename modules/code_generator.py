@@ -1,65 +1,87 @@
-def generate_x86(tac):
+from modules.utils import is_arithmetic_operator
+
+
+def split_line_by_space(line):
+    return line.split()
+
+
+def is_label(line):
+    return line.endswith(":")
+
+
+def jump_for_rel_op(op):
+    mapping = {
+        "<=": "JLE",
+        ">=": "JGE",
+        "<": "JL",
+        ">": "JG",
+        "==": "JE",
+        "!=": "JNE"
+    }
+    return mapping.get(op, "JMP")
+
+
+def generate_assembly(tac_lines):
     assembly = []
-    reg_map = {}
-    registers = ["EAX", "EBX", "ECX", "EDX"]
-    reg_index = 0
 
-    def get_reg(temp):
-        nonlocal reg_index
-        if temp not in reg_map:
-            reg_map[temp] = registers[reg_index % len(registers)]
-            reg_index += 1
-        return reg_map[temp]
+    for line in tac_lines:
+        parts = split_line_by_space(line)
 
-    for line in tac:
-        line = line.strip()
+        if not parts:
+            continue
 
-        if line.endswith(":"):
+        if is_label(line):
             assembly.append(line)
             continue
 
-        if line.startswith("if "):
-            # Example: if t1 == false goto L1
-            parts = line.split()
-            temp = parts[1]
-            label = parts[-1]
-            reg = get_reg(temp)
-            assembly.append(f"CMP {reg}, 0")
-            assembly.append(f"JE {label}")
+        if parts[0] == "goto" and len(parts) == 2:
+            assembly.append(f"JMP {parts[1]}")
             continue
 
-        if "=" in line:
-            lhs, rhs = [x.strip() for x in line.split("=")]
+        if parts[0] == "if" and len(parts) == 6:
+            left = parts[1]
+            rel_op = parts[2]
+            right = parts[3]
+            label = parts[5]
 
-            if "+" in rhs:
-                a, b = [x.strip() for x in rhs.split("+")]
-                reg = get_reg(lhs)
-                assembly.append(f"MOV {reg}, {a}")
-                assembly.append(f"ADD {reg}, {b}")
+            assembly.append(f"MOV AX, {left}")
+            assembly.append(f"CMP AX, {right}")
+            assembly.append(f"{jump_for_rel_op(rel_op)} {label}")
+            continue
 
-            elif "*" in rhs:
-                a, b = [x.strip() for x in rhs.split("*")]
-                reg = get_reg(lhs)
-                assembly.append(f"MOV {reg}, {a}")
-                assembly.append(f"IMUL {reg}, {b}")
+        if len(parts) == 3 and parts[1] == "=":
+            lhs = parts[0]
+            rhs = parts[2]
 
-            elif "-" in rhs:
-                a, b = [x.strip() for x in rhs.split("-")]
-                reg = get_reg(lhs)
-                assembly.append(f"MOV {reg}, {a}")
-                assembly.append(f"SUB {reg}, {b}")
+            assembly.append(f"MOV AX, {rhs}")
+            assembly.append(f"MOV {lhs}, AX")
+            continue
 
-            else:
-                # Simple assignment
-                if lhs.startswith("t"):
-                    reg = get_reg(lhs)
-                    assembly.append(f"MOV {reg}, {rhs}")
-                else:
-                    # assign variable from temp or constant
-                    if rhs.startswith("t"):
-                        reg = get_reg(rhs)
-                        assembly.append(f"MOV {lhs}, {reg}")
-                    else:
-                        assembly.append(f"MOV {lhs}, {rhs}")
+        if len(parts) == 5 and parts[1] == "=" and is_arithmetic_operator(parts[3]):
+            lhs = parts[0]
+            a = parts[2]
+            op = parts[3]
+            b = parts[4]
+
+            assembly.append(f"MOV AX, {a}")
+
+            if op == "+":
+                assembly.append(f"ADD AX, {b}")
+            elif op == "-":
+                assembly.append(f"SUB AX, {b}")
+            elif op == "*":
+                assembly.append(f"MUL AX, {b}")
+            elif op == "/":
+                assembly.append(f"DIV AX, {b}")
+            elif op == "%":
+                assembly.append(f"MOD AX, {b}")
+
+            assembly.append(f"MOV {lhs}, AX")
+            continue
+
+        assembly.append(f"; Unsupported TAC line: {line}")
+
+    if not assembly:
+        assembly.append("; No assembly generated.")
 
     return assembly
