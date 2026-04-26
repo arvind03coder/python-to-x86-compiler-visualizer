@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, jsonify
 
 from modules.lexer import tokenize_code, format_tokens_for_display
-from modules.parser import validate_syntax
+from modules.parser import validate_syntax, generate_parse_trees
 from modules.semantic_analyzer import analyze_semantics
 from modules.tac_generator import generate_tac
 from modules.optimizer import optimize_tac
@@ -39,12 +39,15 @@ def compile_code():
                 "success": True,
                 "tokens": token_output,
                 "parsed": [syntax_result["error_message"]],
+                "parse_tree": ["Skipped due to syntax error."],
                 "semantic": ["Skipped due to syntax error."],
                 "tac": ["Skipped due to syntax error."],
                 "optimized_tac": ["Skipped due to syntax error."],
                 "optimization_log": ["Skipped due to syntax error."],
                 "assembly": ["Skipped due to syntax error."]
             })
+
+        parse_tree_output = generate_parse_trees(lines)
 
         semantic_result = analyze_semantics(lines)
 
@@ -53,6 +56,7 @@ def compile_code():
                 "success": True,
                 "tokens": token_output,
                 "parsed": syntax_result["messages"],
+                "parse_tree": parse_tree_output,
                 "semantic": [semantic_result["error_message"]],
                 "tac": ["Skipped due to semantic error."],
                 "optimized_tac": ["Skipped due to semantic error."],
@@ -67,6 +71,7 @@ def compile_code():
                 "success": True,
                 "tokens": token_output,
                 "parsed": syntax_result["messages"],
+                "parse_tree": parse_tree_output,
                 "semantic": semantic_result["messages"],
                 "tac": [tac_result["error_message"]],
                 "optimized_tac": ["Skipped due to TAC error."],
@@ -81,6 +86,7 @@ def compile_code():
             "success": True,
             "tokens": token_output,
             "parsed": syntax_result["messages"],
+            "parse_tree": parse_tree_output,
             "semantic": semantic_result["messages"],
             "tac": tac_result["tac_lines"],
             "optimized_tac": optimizer_result["optimized_tac"],
